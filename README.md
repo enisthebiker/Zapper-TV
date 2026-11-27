@@ -45,3 +45,6 @@ Enis Baydemir tarafından geliştirilmiştir.
 ## Sorumluluk Reddi
 
 Zapper bir yayın oynatıcı arayüzüdür. Kullanıcılar, kullandıkları yayınlara erişme ve bunları izleme haklarına sahip olduklarından kendileri sorumludur.
+
+<img width="932" height="426" alt="zappertv" src="https://github.com/user-attachments/assets/93d134df-525e-42d2-b30b-d19b5793a127" />
+
