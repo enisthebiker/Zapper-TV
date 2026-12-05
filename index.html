@@ -22,13 +22,28 @@
 
 <span id="site-url" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); color: white; text-decoration: none; background: rgba(0,0,0,0.7); padding: 5px 10px; border-radius: 5px; font-size: 0.7em; cursor: pointer;" title="Click to copy">TV oynatıcı</span>
 <div class="tv-layout">
+
 <div class="channel-list">
-    <h3>Kanal Listesi</h3>
+    <input
+    type="search"
+    id="channel-search"
+    class="channel-search"
+    placeholder="Kanal ara..."
+    autocomplete="off"
+>
+
+    <div class="channel-tabs">
+        <button class="channel-tab active" data-tab="all">Tüm Kanallar</button>
+        <button class="channel-tab" data-tab="favorites">Favoriler</button>
+    </div>
+
     <p class="drag-hint">Sıralamak için sürükle ↕</p>
+
     <ul id="channel-list-items">
         <!-- Kanallar channels.js dosyasından otomatik oluşturulacak. -->
     </ul>
 </div>
+
 
 <div class="tv-container">
     <div class="tv-frame">
