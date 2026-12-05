@@ -632,5 +632,24 @@ font-size: 11px;
 .channel-search::placeholder {
     color: #999;
 }
+#channel-list-items li[data-channel] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
 
+#channel-list-items .channel-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#channel-list-items .favorite-star {
+    float: none;
+    flex-shrink: 0;
+    margin-left: auto;
+}
 
