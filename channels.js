@@ -6,7 +6,7 @@ const channels = {
     trt1: { name: "TRT 1", url: "https://tv-trt1.medya.trt.com.tr/master.m3u8" },
 tv8: {    name: "TV8",    url: "https://rkhubpaomb.turknet.ercdn.net/fwjkgpasof/tv8/tv8_480p.m3u8" },
 
-atv: { name: "A TV", url: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_720p.m3u8" },
+atv: { name: "ATV", url: "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_720p.m3u8" },
 
 kanald: {
     name: "Kanal D",
@@ -34,7 +34,7 @@ startv: {
     }
 },
  dmax: {
-    name: "D Max",
+    name: "DMax",
     url: "https://www.dmax.com.tr/canli-izle",
     type: "iframe",
     iframeSettings: {
@@ -119,7 +119,7 @@ startv: {
 },
 
 ntv: {
-    name: "N TV",
+    name: "NTV",
     url: "https://www.ntv.com.tr/canli-yayin/ntv",
     type: "iframe",
     iframeSettings: {
@@ -1226,7 +1226,7 @@ type: "iframe",
     }
 },
  cine5: {
-    name: "Cine 5",
+    name: "Cine5",
        url: "https://www.canlitv.diy/cine-5" ,
     type: "iframe",
     iframeSettings: {
