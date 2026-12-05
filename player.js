@@ -8,8 +8,10 @@ let currentChannelIndex = 0;
 
 const channelListElement = document.getElementById('channel-list-items');
 const CHANNEL_ORDER_KEY = 'tvChannelOrder';
-
-function getChannelOrder() {
+const FAVORITES_KEY = 'tvFavoriteChannels';
+let favoriteChannels = [];
+let mainChannelOrder = [];
+function getDOMChannelOrder() {
     return Array.from(
         channelListElement.querySelectorAll('li[data-channel]')
     )
@@ -17,20 +19,178 @@ function getChannelOrder() {
         .filter(id => channels[id]);
 }
 
+function getChannelOrder() {
+    return mainChannelOrder.length
+        ? [...mainChannelOrder]
+        : getDOMChannelOrder();
+}
+
+function loadFavorites() {
+    try {
+        favoriteChannels = JSON.parse(
+            localStorage.getItem(FAVORITES_KEY) || '[]'
+        ).filter(id => channels[id]);
+    } catch (error) {
+        favoriteChannels = [];
+    }
+}
+
+function saveFavorites() {
+    localStorage.setItem(
+        FAVORITES_KEY,
+        JSON.stringify(favoriteChannels)
+    );
+}
+
+function toggleFavorite(channelId) {
+    if (favoriteChannels.includes(channelId)) {
+        favoriteChannels = favoriteChannels.filter(
+            id => id !== channelId
+        );
+    } else {
+        favoriteChannels.push(channelId);
+    }
+
+    saveFavorites();
+    updateFavoriteStars();
+updateChannelListVisibility();
+}
+
+function updateFavoriteStars() {
+    channelListElement
+        .querySelectorAll('li[data-channel]')
+        .forEach(item => {
+            const button = item.querySelector('.favorite-star');
+            if (!button) return;
+
+            const isFavorite = favoriteChannels.includes(
+                item.dataset.channel
+            );
+
+            button.textContent = isFavorite ? '★' : '☆';
+            button.classList.toggle('is-favorite', isFavorite);
+            button.title = isFavorite
+                ? 'Favorilerden çıkar'
+                : 'Favorilere ekle';
+        });
+}
+let activeChannelTab = 'all';
+
+function updateChannelListVisibility() {
+    const mainOrder = getChannelOrder();
+
+    const orderedIds = activeChannelTab === 'favorites'
+        ? [
+            ...favoriteChannels.filter(id => mainOrder.includes(id)),
+            ...mainOrder.filter(id => !favoriteChannels.includes(id))
+        ]
+        : mainOrder;
+
+    const searchInput = document.getElementById('channel-search');
+    const searchTerm = searchInput
+        ? searchInput.value.trim().toLocaleLowerCase('tr-TR')
+        : '';
+
+    orderedIds.forEach(id => {
+        const item = channelListElement.querySelector(
+            `li[data-channel="${id}"]`
+        );
+
+        if (item) {
+            channelListElement.appendChild(item);
+        }
+    });
+
+    channelListElement
+        .querySelectorAll('li[data-channel]')
+        .forEach(item => {
+            const id = item.dataset.channel;
+            const channel = channels[id];
+
+            const isFavorite = favoriteChannels.includes(id);
+            const matchesTab =
+                activeChannelTab === 'all' || isFavorite;
+
+            const matchesSearch = channel.name
+                .toLocaleLowerCase('tr-TR')
+                .includes(searchTerm);
+
+            item.style.display =
+                matchesTab && matchesSearch ? '' : 'none';
+        });
+}
+
+function setupChannelTabs() {
+    document.querySelectorAll('.channel-tab').forEach(button => {
+        button.addEventListener('click', () => {
+            activeChannelTab = button.dataset.tab;
+
+            document.querySelectorAll('.channel-tab').forEach(tab => {
+                tab.classList.toggle('active', tab === button);
+            });
+
+            updateChannelListVisibility();
+        });
+    });
+
+    updateChannelListVisibility();
+}
+function setupChannelSearch() {
+    const searchInput = document.getElementById('channel-search');
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener('input', () => {
+        updateChannelListVisibility();
+    });
+}
+function setupFavoriteStars() {
+    loadFavorites();
+
+    channelListElement
+        .querySelectorAll('li[data-channel]')
+        .forEach(item => {
+            const channelId = item.dataset.channel;
+            const channel = channels[channelId];
+
+            const name = document.createElement('span');
+            name.className = 'channel-name';
+            name.textContent = item.textContent;
+
+            const star = document.createElement('button');
+            star.className = 'favorite-star';
+            star.type = 'button';
+
+            star.addEventListener('click', event => {
+                event.stopPropagation();
+                toggleFavorite(channelId);
+            });
+
+            item.textContent = '';
+            item.append(name, star);
+        });
+
+    updateFavoriteStars();
+}
+
 function getChannelNumber(channelId) {
     return getChannelOrder().indexOf(channelId) + 1;
 }
 
 function refreshChannelNumbers() {
-    Array.from(
-        channelListElement.querySelectorAll('li[data-channel]')
-    ).forEach((item, index) => {
-        const channel = channels[item.dataset.channel];
+    const order = getChannelOrder();
 
-        if (channel) {
-            item.textContent = `${index + 1}. ${channel.name}`;
-        }
-    });
+    channelListElement
+        .querySelectorAll('li[data-channel]')
+        .forEach(item => {
+            const channel = channels[item.dataset.channel];
+            const name = item.querySelector('.channel-name');
+            const number = order.indexOf(item.dataset.channel) + 1;
+
+            if (channel && name && number > 0) {
+                name.textContent = `${number}. ${channel.name}`;
+            }
+        });
 }
 
 function setupDraggableChannelList() {
@@ -53,7 +213,8 @@ function setupDraggableChannelList() {
     }
 
     refreshChannelNumbers();
-
+mainChannelOrder = getDOMChannelOrder();
+updateChannelListVisibility();
     let draggedItem = null;
 
     channelListElement
@@ -107,12 +268,23 @@ function setupDraggableChannelList() {
                     insertAfter ? item.nextSibling : item
                 );
 
-                refreshChannelNumbers();
+                if (activeChannelTab === 'favorites') {
+    favoriteChannels = getDOMChannelOrder().filter(
+        id => favoriteChannels.includes(id)
+    );
 
-                localStorage.setItem(
-                    CHANNEL_ORDER_KEY,
-                    JSON.stringify(getChannelOrder())
-                );
+    saveFavorites();
+} else {
+    mainChannelOrder = getDOMChannelOrder();
+
+    localStorage.setItem(
+        CHANNEL_ORDER_KEY,
+        JSON.stringify(mainChannelOrder)
+    );
+}
+
+updateChannelListVisibility();
+refreshChannelNumbers();
             });
         });
 }
@@ -448,11 +620,27 @@ return;
 function changeChannelRelative(direction) {
     if (!isPoweredOn) return;
 
-    const order = getChannelOrder();
+    let order = activeChannelTab === 'favorites'
+        ? favoriteChannels.filter(id => getChannelOrder().includes(id))
+        : getChannelOrder();
+
+    // Favoriler boşsa ana listeyi kullan.
+    if (!order.length) {
+        order = getChannelOrder();
+    }
+
     if (!order.length) return;
 
-    const currentId = order[currentChannelIndex] || order[0];
-    const currentIndex = order.indexOf(currentId);
+    const currentId = channels[
+        getChannelOrder()[currentChannelIndex]
+    ] ? getChannelOrder()[currentChannelIndex] : null;
+
+    let currentIndex = order.indexOf(currentId);
+
+    // Mevcut kanal favorilerde değilse ilk favoriden başla.
+    if (currentIndex === -1) {
+        currentIndex = direction > 0 ? -1 : 0;
+    }
 
     const nextIndex =
         (currentIndex + direction + order.length) % order.length;
@@ -576,9 +764,11 @@ window.addEventListener('beforeunload', () => {
 });
 
 window.addEventListener('load', () => {
-    setupDraggableChannelList();
-    setupSiteUrlCopy();
-
+    setupFavoriteStars();
+setupChannelTabs();
+setupChannelSearch();
+setupDraggableChannelList();
+setupSiteUrlCopy();
     setTimeout(() => {
         const firstChannel = getChannelOrder()[0] || 'trt1';
         changeChannel(firstChannel);
