@@ -35,7 +35,7 @@ startv: {
 },
  dmax: {
     name: "DMax",
-    url: "https://www.dmax.com.tr/canli-izle",
+    url: "https://tv.canlitvvolo.com/dmax-canli-izle/",
     type: "iframe",
     iframeSettings: {
         width: "1185px",
@@ -47,7 +47,7 @@ startv: {
 },
  tlc: {
     name: "TLC",
-    url: "https://www.tlctv.com.tr/canli-izle",
+    url: "https://tv.canlitvvolo.com/tlc-tv-turkiye-izle/",
     type: "iframe",
     iframeSettings: {
         width: "1185px",
