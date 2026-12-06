@@ -47,7 +47,7 @@ startv: {
 },
  tlc: {
     name: "TLC",
-    url: "https://tv.canlitvvolo.com/tlc-tv-turkiye-izle/",
+    url: "https://www.newspapersland.com/turkey/tlctv/",
     type: "iframe",
     iframeSettings: {
         width: "1185px",
